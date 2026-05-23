@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>管理穿透座舱 | 嘉信物业AI系统演示</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Lucide 图标 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wechat: '#EDEDED',
+                        brand: '#2563eb',
+                        success: '#10b981',
+                        danger: '#ef4444'
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(100%)' },
+                            '100%': { transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 隐藏原生滚动条，保持丝滑体验 */
+        ::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .phone-mockup {
+            width: 390px;
+            height: 844px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 12px #1f2937;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+            margin: 20px auto;
+            background-color: #EDEDED;
+        }
+        .terminal-cursor {
+            animation: blink 0.8s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-slate-200 min-h-screen flex items-center justify-center p-4 font-sans antialiased text-slate-800">
+
+    <!-- 面向嘉信同仁的体验引导 (仅 PC 屏可见) -->
+    <div class="hidden md:block absolute left-8 top-12 w-80 space-y-4">
+        <div class="flex items-center gap-2 border-b-2 border-brand pb-2">
+            <i data-lucide="bar-chart-3" class="text-brand w-6 h-6"></i>
+            <h2 class="text-2xl font-bold text-slate-800">集团座舱体验指南</h2>
+        </div>
+        <p class="text-base text-slate-700 font-bold mb-2">尊敬的嘉信同仁：</p>
+        <p class="text-[15px] text-slate-600 mb-4 leading-relaxed">本次版本为管理层进行了全面的<strong>适老化与无障碍升级</strong>，保证清晰易读：</p>
+        <ol class="list-decimal list-inside text-[15px] text-slate-600 space-y-3 leading-relaxed">
+            <li><strong>字号跃升：</strong> 淘汰所有微小字号，核心数据全面放大，增强对比度，老花眼也能一眼看清。</li>
+            <li><strong>胖手指触控：</strong> 所有的按钮、筛选卡片、Tab 切换栏的触控面积提升 30%，彻底杜绝误触。</li>
+            <li><strong>晴雨表重构：</strong> 顶部天气汇总卡片可作为<strong>交叉筛选器</strong>。点击“阵雨”只看负面，点击“阳光”只看表扬，再次点击可复原。</li>
+            <li><strong>防垂直挤压：</strong> 多事件采用横向弹性卡片画廊滑动，绝不破坏大盘结构。</li>
+        </ol>
+        <p class="text-[14px] text-brand mt-4 font-bold">💡 体验建议：现在所有模块都更清晰、更大、更容易点击。请体验适老化布局。</p>
+    </div>
+
+    <!-- 手机模拟器核心区 -->
+    <div class="phone-mockup flex flex-col relative bg-wechat">
+        
+        <!-- 模拟企微顶部导航 -->
+        <div class="bg-slate-100 pt-12 pb-3 px-4 flex items-center justify-between border-b border-slate-200 z-10 sticky top-0 shadow-sm">
+            <div class="flex items-center gap-2">
+                <i data-lucide="chevron-left" class="w-7 h-7 text-slate-800 cursor-pointer"></i>
+                <span class="font-bold text-xl">青山项目经理 - 客服总监</span>
+            </div>
+            <i data-lucide="more-horizontal" class="w-7 h-7 text-slate-800 cursor-pointer"></i>
+        </div>
+
+        <!-- 模拟企微聊天内容区 -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+            <div class="text-center"><span class="text-sm bg-slate-200/60 text-slate-500 px-3 py-1.5 rounded">10:00</span></div>
+            <div class="flex gap-3 items-start">
+                <div class="w-12 h-12 rounded bg-blue-600 flex items-center justify-center text-white text-lg font-bold shrink-0 shadow-sm">青</div>
+                <div class="space-y-1">
+                    <div class="bg-white p-4 rounded-xl rounded-tl-none shadow-sm text-base border border-slate-100 text-slate-800 max-w-[260px] leading-relaxed">
+                        董总，目前项目的客情数据大盘已全面接入 AI 动态感知引擎，请您查阅今日的穿透座舱汇报。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模拟企微底部输入区 (含管理大盘入口) -->
+        <div class="bg-slate-100 flex flex-col border-t border-slate-200 z-10">
+            <!-- 快捷应用扩展栏 (适老化加大) -->
+            <div class="px-3 py-3 flex items-center gap-2 overflow-x-auto hide-scrollbar">
+                <button onclick="openTab('dashboard')" class="flex items-center gap-1.5 bg-white border border-blue-200 text-brand px-4 py-2 rounded-full shadow-sm text-[14px] font-bold hover:bg-blue-50 active:scale-95 shrink-0 transition-transform">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> 管理大盘
+                </button>
+                <button onclick="openTab('tasks')" class="flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-full shadow-sm text-[14px] font-bold hover:bg-slate-50 active:scale-95 shrink-0 transition-transform">
+                    <i data-lucide="check-square" class="w-4 h-4"></i> 督办任务
+                </button>
+                <!-- 🎯 晴雨表入口 -->
+                <button onclick="openTab('highrisk')" class="flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-full shadow-sm text-[14px] font-bold hover:bg-slate-50 active:scale-95 shrink-0 transition-transform">
+                    <i data-lucide="cloud-sun" class="w-4 h-4 text-amber-500"></i> 晴雨表
+                </button>
+            </div>
+            
+            <div class="p-3 pb-8 pt-1 flex gap-2 items-end opacity-40">
+                <i data-lucide="mic" class="w-8 h-8 text-slate-600 mb-1"></i>
+                <div class="flex-1 bg-white min-h-[44px] rounded-lg px-3 py-2 text-base text-slate-400 border border-slate-200 flex items-center shadow-inner">
+                    输入区已处于管理座舱挂载状态...
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 🚀 核心大弹窗组件：全息穿透管理座舱 -->
+        <!-- ========================================== -->
+        <div id="dashboard-backdrop" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden animate-fade-in transition-opacity duration-300 opacity-0" onclick="closeDashboard()"></div>
+        
+        <div id="dashboard-sheet" class="absolute bottom-0 left-0 right-0 bg-slate-50 rounded-t-[32px] z-50 h-[92%] flex flex-col hidden animate-slide-up shadow-2xl transition-transform duration-300 translate-y-full">
+            
+            <!-- 头部：集团座舱场景自适应 (适老化大号字体) -->
+            <div class="pt-4 pb-3 px-5 flex justify-between items-center bg-white rounded-t-[32px] border-b border-slate-50">
+                <div class="flex items-center gap-3 cursor-pointer group active:scale-95 transition-transform" onclick="toggleProjectMenu()">
+                    <div class="bg-blue-600 text-white p-2 rounded-lg shadow-sm shadow-blue-200 shrink-0">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-800 text-lg flex items-center gap-1">
+                            <span id="sheet-title">青山项目</span>
+                            <span id="active-project-name" class="hidden">青山项目</span>
+                            <i data-lucide="chevron-down" id="project-chevron" class="w-5 h-5 text-slate-400 group-hover:text-brand"></i>
+                        </span>
+                        <span class="text-xs text-slate-500 block font-mono mt-0.5" id="sheet-subtitle">单一企微主体 · 逻辑项目隔离</span>
+                    </div>
+                </div>
+                <button class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 active:scale-95 transition-all" onclick="closeDashboard()">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 内嵌选项卡切换栏 (Tabs) - 加大触控区 -->
+            <div class="flex bg-white border-b border-slate-100 px-2 text-center text-[15px] font-semibold">
+                <button id="btn-tab-dashboard" onclick="switchTab('dashboard')" class="flex-1 flex flex-col items-center gap-1.5 py-4 text-brand border-b-2 border-brand font-bold transition-all">
+                    <div class="flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>管理大盘</span></div>
+                </button>
+                <button id="btn-tab-tasks" onclick="switchTab('tasks')" class="flex-1 flex flex-col items-center gap-1.5 py-4 text-slate-500 hover:text-slate-800 transition-colors">
+                    <div class="flex items-center gap-1.5"><i data-lucide="check-square" class="w-5 h-5"></i><span>督办任务</span></div>
+                </button>
+                <button id="btn-tab-highrisk" onclick="switchTab('highrisk')" class="flex-1 flex flex-col items-center gap-1.5 py-4 text-slate-500 hover:text-slate-800 transition-colors">
+                    <div class="flex items-center gap-1.5"><i data-lucide="cloud-sun" class="w-5 h-5 text-amber-500"></i><span>晴雨表</span></div>
+                </button>
+            </div>
+
+            <!-- 数据展示区 -->
+            <div class="flex-1 overflow-y-auto pb-24 bg-slate-50 hide-scrollbar">
+                
+                <!-- 📊 视图 1：管理大盘 -->
+                <div id="tab-dashboard" class="space-y-6 p-5">
+                    
+                    <!-- 子页签开关 (适老化加高) -->
+                    <div class="flex bg-slate-200/60 p-1.5 rounded-xl">
+                        <button id="btn-sub-single" onclick="switchSubMode('single')" class="flex-1 py-2 text-[14px] font-bold rounded-lg bg-white shadow-sm text-slate-800 transition-all">
+                            单项目穿透
+                        </button>
+                        <button id="btn-sub-group" onclick="switchSubMode('group')" class="flex-1 py-2 text-[14px] font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all">
+                            集团拉通对比
+                        </button>
+                    </div>
+
+                    <!-- 子视图 A：单项目深度分析 -->
+                    <div id="dashboard-single-view" class="space-y-6">
+                        
+                        <!-- 1. 今日管家效能监控矩阵 -->
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">今日管家效能监控 (点击查看趋势)</div>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div onclick="openTrendAnalysis('reply-rate')" class="bg-white hover:border-brand cursor-pointer border border-slate-200 rounded-xl p-3 shadow-sm text-center active:scale-95 transition-all">
+                                    <span class="text-xs text-slate-500 font-semibold block">3分钟首回率</span>
+                                    <span class="text-xl font-bold text-success block mt-1.5 font-mono" id="metric-reply-rate">96.4%</span>
+                                    <span class="text-[11px] bg-emerald-50 text-success px-2 py-1 rounded border border-emerald-100 mt-2 inline-block font-bold">🟢 优</span>
+                                </div>
+                                <div onclick="openTrendAnalysis('reply-time')" class="bg-white hover:border-brand cursor-pointer border border-slate-200 rounded-xl p-3 shadow-sm text-center active:scale-95 transition-all">
+                                    <span class="text-xs text-slate-500 font-semibold block">平均响应时长</span>
+                                    <span class="text-xl font-bold text-slate-700 block mt-1.5 font-mono" id="metric-reply-time">1.8分</span>
+                                    <span class="text-[11px] bg-slate-50 text-slate-500 px-2 py-1 rounded border border-slate-200 mt-2 inline-block font-bold">正常</span>
+                                </div>
+                                <div onclick="openTrendAnalysis('delivery-rate')" class="bg-white hover:border-brand cursor-pointer border border-slate-200 rounded-xl p-3 shadow-sm text-center active:scale-95 transition-all">
+                                    <span class="text-xs text-slate-500 font-semibold block">群发落实率</span>
+                                    <span class="text-xl font-bold text-danger block mt-1.5 font-mono" id="metric-delivery-rate">62.1%</span>
+                                    <span class="text-[11px] bg-rose-100 text-danger px-2 py-1 rounded border border-rose-200 font-bold mt-2 inline-block animate-pulse" id="metric-delivery-status">🔴 滞后</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5 mt-2.5">
+                                <div onclick="openTrendAnalysis('highrisk')" class="bg-rose-50/40 hover:border-danger hover:bg-rose-50 cursor-pointer border border-rose-100 rounded-xl p-2.5 shadow-sm text-center active:scale-95 transition-all">
+                                    <span class="text-xs text-rose-700 font-bold block">今日负面舆情</span>
+                                    <span class="text-xl font-extrabold text-danger block mt-1 font-mono" id="metric-highrisk-count-top">1 件</span>
+                                    <span class="text-[11px] bg-rose-200/50 text-rose-800 px-2 py-1 rounded border border-rose-200 mt-1.5 inline-block font-bold" id="metric-highrisk-status">⚠️ 预警</span>
+                                </div>
+                                <div onclick="openTrendAnalysis('praise')" class="bg-emerald-50/40 hover:border-success hover:bg-emerald-50 cursor-pointer border border-emerald-100 rounded-xl p-2.5 shadow-sm text-center active:scale-95 transition-all">
+                                    <span class="text-xs text-emerald-800 font-bold block">今日阳光感知</span>
+                                    <span class="text-xl font-extrabold text-success block mt-1 font-mono" id="metric-praise-count-top">1 件</span>
+                                    <span class="text-[11px] bg-emerald-200/50 text-emerald-800 px-2 py-1 rounded border border-emerald-200 mt-1.5 inline-block font-bold">✨ 自动</span>
+                                </div>
+                                <div onclick="openTrendAnalysis('gddr')" class="bg-blue-50/40 hover:border-brand hover:bg-blue-50 cursor-pointer border border-blue-100 rounded-xl p-2.5 shadow-sm text-center active:scale-95 transition-all">
+                                    <span class="text-xs text-blue-700 font-bold block">数据红利率</span>
+                                    <span class="text-xl font-extrabold text-brand block mt-1 font-mono" id="metric-gddr">84.2%</span>
+                                    <span class="text-[11px] bg-blue-100 text-brand px-2 py-1 rounded border border-blue-200 mt-1.5 inline-block font-bold" id="metric-gddr-status">🟢 优</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. 横向弹性滑动画廊：负面舆情 (AI 实时预警) -->
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 flex justify-between items-center">
+                                <span>负面舆情 (AI 实时拦截)</span>
+                                <span class="text-xs text-rose-600 font-mono font-bold animate-pulse flex items-center gap-1" id="metric-highrisk-count">
+                                    <i data-lucide="snowflake" class="w-4 h-4"></i> 1件待处理
+                                </span>
+                            </div>
+                            
+                            <div class="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar -mx-5 px-5 gap-4 pb-3" id="highrisk-carousel">
+                                <!-- JS 动态注入高风险卡片 -->
+                            </div>
+                        </div>
+
+                        <!-- 3. 横向弹性滑动画廊：阳光正能量哨所 -->
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 flex justify-between items-center">
+                                <span>阳光正能量 (AI 智能打标)</span>
+                                <span class="text-xs text-success font-mono font-bold flex items-center gap-1" id="metric-praise-count">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-success"></i> 1件新反馈
+                                </span>
+                            </div>
+                            
+                            <div class="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar -mx-5 px-5 gap-4 pb-3" id="praise-carousel">
+                                <!-- JS 动态注入正能量卡片 -->
+                            </div>
+                        </div>
+
+                        <!-- 4. 财务收缴 -->
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">项目本月财务健康度</div>
+                            <div class="bg-white border border-slate-100 rounded-xl p-5 shadow-sm space-y-5">
+                                <div>
+                                    <div class="flex justify-between text-[13px] font-bold text-slate-600 mb-2">
+                                        <span>当前项目实收收缴率</span>
+                                        <span class="font-mono text-brand text-[14px]" id="metric-pay-progress">74.2% / 目标 90%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden flex">
+                                        <div class="bg-brand h-full rounded-l-full transition-all duration-500" id="metric-pay-bar" style="width: 74.2%"></div>
+                                        <div class="bg-rose-400 h-full transition-all duration-500" id="metric-pay-debt" style="width: 15.8%"></div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 pt-3 border-t border-slate-100 text-center">
+                                    <div class="border-r border-slate-100">
+                                        <span class="text-xs text-slate-500 block font-semibold">🟢 正常缴费住户</span>
+                                        <span class="text-xl font-bold text-slate-700 block mt-1 font-mono" id="metric-pay-normal">1,420 户</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs text-slate-500 block font-semibold">🔴 风险缓缴住户</span>
+                                        <span class="text-xl font-bold text-rose-600 block mt-1 font-mono" id="metric-pay-risk">245 户</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 子视图 B：集团拉通对比 -->
+                    <div id="dashboard-group-view" class="space-y-5 hidden">
+                        <!-- 交互卡片提示区 -->
+                        <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">👇 点击卡片可切换排行维度 👇</div>
+                        
+                        <!-- 🎯 3x2 KPI 交互切换面板 -->
+                        <div class="grid grid-cols-3 gap-2" id="group-kpi-selector"></div>
+
+                        <!-- 垂直统筹重排行榜单 -->
+                        <div class="bg-white border border-slate-100 rounded-2xl shadow-md p-4">
+                            <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-3 text-[13px] text-slate-500 font-bold">
+                                <span>项目及排名 (点击穿透)</span>
+                                <span id="group-table-metric-header">指标表现</span>
+                            </div>
+                            <div class="space-y-3 max-h-[400px] overflow-y-auto pr-1 hide-scrollbar" id="group-leaderboard-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📋 视图 2：督办任务 (适老化大字号) -->
+                <div id="tab-tasks" class="space-y-5 p-5 hidden">
+                    <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">今日挂牌督办进程</div>
+                    <div class="space-y-4">
+                        <div class="bg-white border border-slate-100 rounded-xl p-5 shadow-sm relative overflow-hidden">
+                            <div class="absolute left-0 top-0 w-2 h-full bg-rose-500"></div>
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 shrink-0">
+                                        <i data-lucide="clock" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-base leading-tight">3栋102保洁纠纷督办</h4>
+                                        <p class="text-xs text-rose-600 font-bold mt-1.5 font-mono">🔴 响应时限已超规定</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs bg-rose-50 text-rose-700 font-bold px-2 py-1 rounded border border-rose-100 shrink-0">待介入</span>
+                            </div>
+                            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-[13px] text-slate-500">
+                                <div>责任人：李建华 (经理)</div>
+                                <button onclick="triggerUrgentTask(this)" class="bg-rose-600 text-white font-bold px-4 py-2 rounded-lg active:scale-95 transition-transform shadow-sm shadow-rose-200 flex items-center gap-1.5">
+                                    <i data-lucide="bell" class="w-4 h-4"></i>一键催办
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-slate-100 rounded-xl p-5 shadow-sm relative overflow-hidden">
+                            <div class="absolute left-0 top-0 w-2 h-full bg-amber-400"></div>
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-500 shrink-0">
+                                        <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-base leading-tight">光谷一期道闸紧急抢修</h4>
+                                        <p class="text-xs text-slate-500 mt-1.5 font-mono font-semibold">今日 18:00 前限时解决</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs bg-amber-50 text-amber-700 font-bold px-2 py-1 rounded border border-amber-100 shrink-0">处理中</span>
+                            </div>
+                            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-[13px] text-slate-500">
+                                <div>责任人：陈工 (工程部)</div>
+                                <button onclick="showAppAlert('获取现场工程动态', '工程项目部已上传现场替换配件图纸与进场施工合规图，新主板芯片配件已运抵现场，进入合龙阶段。', 'wrench')" class="text-brand font-bold text-[14px] px-2 py-1 hover:underline">查看动态</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🌤️ 视图 3：晴雨表 (双向客情感知 + 联动筛选逻辑) -->
+                <div id="tab-highrisk" class="space-y-6 p-5 hidden">
+                    <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">集团客情实时晴雨表</div>
+                    
+                    <!-- 🎯 集团天气概况仪表 (交互式筛选器) -->
+                    <div class="flex gap-3">
+                        <div id="filter-btn-negative" onclick="filterWeather('negative')" class="flex-1 bg-white border border-rose-100 rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer transition-all active:scale-95 group">
+                            <div>
+                                <span class="text-xs text-slate-500 font-bold block mb-1 transition-colors group-hover:text-rose-600">全盘雷电预警</span>
+                                <span class="block text-2xl font-extrabold text-danger font-mono leading-none">8 <span class="text-sm text-slate-400 font-sans font-normal">件</span></span>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 transition-colors group-hover:bg-rose-100"><i data-lucide="cloud-lightning" class="w-6 h-6"></i></div>
+                        </div>
+                        <div id="filter-btn-positive" onclick="filterWeather('positive')" class="flex-1 bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer transition-all active:scale-95 group">
+                            <div>
+                                <span class="text-xs text-slate-500 font-bold block mb-1 transition-colors group-hover:text-emerald-600">全盘晴空阳光</span>
+                                <span class="block text-2xl font-extrabold text-success font-mono leading-none">19 <span class="text-sm text-slate-400 font-sans font-normal">件</span></span>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-success transition-colors group-hover:bg-emerald-100"><i data-lucide="sun" class="w-6 h-6"></i></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 筛选引导文案 -->
+                    <div class="text-xs text-slate-500 font-bold text-center mt-2 mb-3 animate-pulse" id="filter-hint">👆 点击上方大板块可分类查看</div>
+
+                    <!-- 混合信息流渲染区 (适老化大字号排版) -->
+                    <div class="space-y-4" id="weather-list-container">
+                        <!-- 负面舆情卡片 1 (雷暴) -->
+                        <div class="weather-item weather-negative bg-white border border-slate-100 rounded-2xl p-5 shadow-sm relative overflow-hidden animate-fade-in transition-all">
+                            <div class="absolute left-0 top-0 w-2 h-full bg-rose-500"></div>
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-xs bg-slate-900 text-white px-2 py-1 rounded font-mono">青山项目</span>
+                                    <h4 class="font-bold text-slate-800 text-base mt-2">3栋102王老师群发声拒缴风险</h4>
+                                </div>
+                                <span class="text-xs text-rose-600 font-bold flex items-center gap-1"><i data-lucide="cloud-lightning" class="w-4 h-4"></i>雷暴预警</span>
+                            </div>
+                            <p class="text-[14px] text-slate-600 mt-3 leading-relaxed">AI识别意图：服务不满意转诉求拒缴率增高，情绪负极率 94%。</p>
+                            <div class="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-4">
+                                <button onclick="openTab('dashboard'); switchSubMode('single'); applyProjectData('青山项目');" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[14px] font-bold px-4 py-2 rounded-lg active:scale-95">穿透到项目</button>
+                            </div>
+                        </div>
+
+                        <!-- 阳光正能量卡片 1 (晴空) -->
+                        <div class="weather-item weather-positive bg-white border border-slate-100 rounded-2xl p-5 shadow-sm relative overflow-hidden bg-emerald-50/20 animate-fade-in transition-all">
+                            <div class="absolute left-0 top-0 w-2 h-full bg-success"></div>
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-xs bg-slate-900 text-white px-2 py-1 rounded font-mono">东湖天下</span>
+                                    <h4 class="font-bold text-slate-800 text-base mt-2">10栋801独居老人温暖致谢</h4>
+                                </div>
+                                <span class="text-xs text-success font-bold flex items-center gap-1"><i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>晴空万里</span>
+                            </div>
+                            <p class="text-[14px] text-emerald-800 font-semibold mt-3 leading-relaxed">AI打标：空巢关怀落实到位，老人及家属在管家群内连发多条感谢语音。</p>
+                            <div class="mt-4 flex justify-end gap-3 border-t border-emerald-100 pt-4">
+                                <button onclick="showAppAlert('全员通报表扬', '已生成表扬信并推送到企业微信全集团管家学习群！', 'award')" class="bg-emerald-600 text-white text-[14px] font-bold px-4 py-2 rounded-lg shadow-sm shadow-emerald-200 active:scale-95 flex items-center gap-1.5">
+                                    <i data-lucide="megaphone" class="w-4 h-4"></i>全员表扬
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 负面发酵卡片 2 (阴雨) -->
+                        <div class="weather-item weather-negative bg-white border border-slate-100 rounded-2xl p-5 shadow-sm relative overflow-hidden bg-rose-50/20 border-rose-100 animate-fade-in transition-all">
+                            <div class="absolute left-0 top-0 w-2 h-full bg-rose-600 animate-pulse"></div>
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-xs bg-slate-900 text-white px-2 py-1 rounded font-mono">吾行里项目</span>
+                                    <h4 class="font-bold text-slate-800 text-base mt-2">5栋楼栋群 异常诉求发酵风险</h4>
+                                </div>
+                                <span class="text-xs text-rose-600 font-bold flex items-center gap-1"><i data-lucide="cloud-rain" class="w-4 h-4"></i>持续阴雨</span>
+                            </div>
+                            <p class="text-[14px] text-rose-800 font-semibold mt-3 leading-relaxed">AI识别：涉及物业调整诉求联名信，活跃核心成员2人，波及142名业主。</p>
+                            <div class="mt-4 flex justify-end gap-3 border-t border-rose-100 pt-4">
+                                <button onclick="showAppAlert('获取业主画像', '正在基于合规中台调取发起人的服务画像、缴费历史，帮助团队做精准分类研判...', 'user-check')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[14px] font-bold px-4 py-2 rounded-lg active:scale-95">画像定位</button>
+                                <button onclick="simulateWeComCLI()" class="bg-rose-600 text-white text-[14px] font-bold px-4 py-2 rounded-lg shadow-sm shadow-rose-200 active:scale-95 flex items-center gap-1.5 animate-pulse">
+                                    <i data-lucide="users" class="w-4 h-4"></i>协同拉群
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 阳光正能量卡片 2 (晴空) -->
+                        <div class="weather-item weather-positive bg-white border border-slate-100 rounded-2xl p-5 shadow-sm relative overflow-hidden bg-emerald-50/20 animate-fade-in transition-all">
+                            <div class="absolute left-0 top-0 w-2 h-full bg-success"></div>
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-xs bg-slate-900 text-white px-2 py-1 rounded font-mono">中央公馆</span>
+                                    <h4 class="font-bold text-slate-800 text-base mt-2">6栋101林阿姨感谢修剪花木</h4>
+                                </div>
+                                <span class="text-xs text-success font-bold flex items-center gap-1"><i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>阳光普照</span>
+                            </div>
+                            <p class="text-[14px] text-emerald-800 font-semibold mt-3 leading-relaxed">AI打标：管家行动雷厉风行，协调修剪遮挡一楼采光的灌木，业主特发微信致谢。</p>
+                            <div class="mt-4 flex justify-end gap-3 border-t border-emerald-100 pt-4">
+                                <button onclick="showAppAlert('全员通报表扬', '已生成表扬信并推送到企业微信全集团管家学习群！', 'award')" class="bg-emerald-600 text-white text-[14px] font-bold px-4 py-2 rounded-lg shadow-sm shadow-emerald-200 active:scale-95 flex items-center gap-1.5">
+                                    <i data-lucide="megaphone" class="w-4 h-4"></i>全员表扬
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部战术指挥台 (加大触控区域) -->
+            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 px-5 pt-4 pb-8 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] flex gap-4 z-30">
+                <button class="flex-1 bg-slate-900 hover:bg-black text-white py-4 rounded-2xl font-bold text-[15px] shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2" onclick="showAppAlert('拉取危机协调群', '正在通过 Bridge-CLI 接口跨部门、跨业务条线拉入相关总监... 自动组建应急公关临时作战群。', 'users')">
+                    <i data-lucide="users" class="w-5 h-5"></i> 危机协调群
+                </button>
+                <button class="bg-blue-50 text-brand border border-blue-200 px-5 rounded-2xl font-bold text-[15px] active:scale-95 transition-transform" onclick="showAppAlert('下发沟通广播', '指令已发布：已调用 WeCom CLI 向全集团管家侧边栏、网格工作台下发精细化疏导沟通指令广播。', 'radio')">
+                    一键指令
+                </button>
+            </div>
+
+            <!-- Toast 提示 (适老化放大) -->
+            <div id="dashboard-toast" class="absolute bottom-28 left-1/2 transform -translate-x-1/2 w-[90%] bg-slate-800/95 backdrop-blur text-white text-base font-semibold py-4 px-5 rounded-xl shadow-2xl flex items-center justify-between opacity-0 pointer-events-none transition-all duration-300 translate-y-4 z-50">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                    <span id="toast-text" class="truncate"></span>
+                </div>
+            </div>
+
+            <!-- WeCom CLI 控制台 -->
+            <div id="cli-console" class="absolute inset-x-4 bottom-28 bg-slate-950 text-emerald-400 rounded-2xl border border-slate-800 p-4 shadow-2xl z-50 hidden flex flex-col font-mono text-xs leading-relaxed max-h-[220px]">
+                <div class="flex justify-between items-center border-b border-slate-900 pb-2 mb-2 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span class="text-[11px] text-slate-500 ml-2">WeCom-CLI-Engine_v2.5</span>
+                    </div>
+                    <button onclick="closeCliConsole()" class="text-slate-500 hover:text-slate-300 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="flex-1 overflow-y-auto space-y-2 pr-1" id="cli-output"></div>
+                <div class="pt-2 border-t border-slate-900 shrink-0 flex items-center gap-1.5 text-[11px] text-slate-500">
+                    <span>Shell: active</span>
+                    <span class="w-1.5 h-4 bg-emerald-400 terminal-cursor"></span>
+                </div>
+            </div>
+
+            <!-- 项目选择弹窗 -->
+            <div id="project-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden animate-fade-in transition-opacity" onclick="toggleProjectMenu()"></div>
+            <div id="project-menu" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl z-50 max-h-[60%] flex flex-col hidden animate-slide-up shadow-2xl transition-transform translate-y-full">
+                <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-3xl shrink-0">
+                    <span class="font-bold text-slate-800 text-lg">切换项目座舱</span>
+                    <i data-lucide="x" class="w-6 h-6 text-slate-400 cursor-pointer" onclick="toggleProjectMenu()"></i>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 space-y-3" id="project-list-container"></div>
+            </div>
+
+            <!-- 指标趋势深度 analysis 面板 -->
+            <div id="trend-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden animate-fade-in transition-opacity" onclick="closeTrendAnalysis()"></div>
+            <div id="trend-sheet" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl z-50 h-[65%] flex flex-col hidden animate-slide-up shadow-2xl transition-transform translate-y-full">
+                <div class="pt-4 pb-3 px-5 flex justify-between items-center bg-white rounded-t-3xl border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-100 text-brand p-2 rounded-lg shadow-sm">
+                            <i data-lucide="line-chart" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-800 text-base" id="trend-title">指标趋势分析</span>
+                            <span class="text-xs text-slate-500 block font-mono mt-0.5">AI 动态建模 · 日度聚合数据</span>
+                        </div>
+                    </div>
+                    <button class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 active:scale-95 transition-all" onclick="closeTrendAnalysis()">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 flex gap-3 justify-center bg-slate-50 border-b border-slate-100">
+                    <button id="btn-trend-30" onclick="changeTrendRange(30)" class="px-5 py-2 rounded-xl text-[14px] font-bold transition-all bg-white border border-brand text-brand shadow-sm">30天趋势</button>
+                    <button id="btn-trend-60" onclick="changeTrendRange(60)" class="px-5 py-2 rounded-xl text-[14px] font-bold transition-all bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200">60天趋势</button>
+                    <button id="btn-trend-180" onclick="changeTrendRange(180)" class="px-5 py-2 rounded-xl text-[14px] font-bold transition-all bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200">180天趋势</button>
+                </div>
+
+                <div class="flex-1 p-5 flex flex-col justify-between">
+                    <div class="relative flex-1 w-full bg-slate-50/50 rounded-2xl border border-slate-100 p-4 flex flex-col justify-between overflow-hidden">
+                        <div class="absolute left-0 right-0 top-4 border-t border-slate-100 flex justify-between px-3">
+                            <span class="text-[11px] text-slate-400 font-mono font-bold" id="trend-y-max">100%</span>
+                        </div>
+                        <div class="absolute left-0 right-0 top-1/2 border-t border-dashed border-slate-200 flex justify-between px-3">
+                            <span class="text-[11px] text-slate-400 font-mono font-bold" id="trend-y-mid">50%</span>
+                        </div>
+                        <div class="absolute left-0 right-0 bottom-6 border-b border-slate-200 flex justify-between px-3">
+                            <span class="text-[11px] text-slate-400 font-mono font-bold" id="trend-y-min">0%</span>
+                        </div>
+
+                        <div class="flex-1 w-full relative flex items-end justify-center pb-2">
+                            <svg id="trend-svg" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.15"/>
+                                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path id="chart-area-path" d="" fill="url(#chart-grad)" />
+                                <path id="chart-line" d="" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                                <g id="chart-dots"></g>
+                            </svg>
+                        </div>
+
+                        <div class="flex justify-between px-2 text-[11px] text-slate-500 font-mono font-bold mt-2">
+                            <span id="trend-x-start">30天前</span>
+                            <span>均值参考</span>
+                            <span class="text-brand font-extrabold text-xs">最新</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 bg-blue-50/70 border border-blue-200 p-4 rounded-xl flex gap-3 items-start shrink-0 shadow-sm">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-brand shrink-0 mt-0.5"></i>
+                        <p class="text-[14px] text-slate-700 leading-relaxed font-medium" id="trend-ai-analysis"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 🛡️ 自定义高保真微信风格弹窗组件 -->
+            <!-- ========================================== -->
+            <div id="custom-alert-modal" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-6 hidden animate-fade-in opacity-0 transition-opacity">
+                <div class="bg-white rounded-3xl w-full max-w-[320px] p-6 shadow-2xl text-center flex flex-col items-center">
+                    <div class="w-14 h-14 rounded-full bg-blue-50 text-brand flex items-center justify-center mb-4" id="modal-icon-container">
+                        <i data-lucide="info" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg mb-2" id="custom-alert-title">通知提示</h3>
+                    <p class="text-[15px] text-slate-600 leading-relaxed mb-6 px-1" id="custom-alert-message">内容信息</p>
+                    <div class="w-full flex gap-3">
+                        <button onclick="closeAppAlert()" class="w-full py-3.5 bg-brand text-white rounded-xl text-base font-bold active:scale-95 transition-all">
+                            我知道了
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 脚本控制逻辑 -->
+    <script>
+        lucide.createIcons();
+
+        const backdrop = document.getElementById('dashboard-backdrop');
+        const sheet = document.getElementById('dashboard-sheet');
+        const toast = document.getElementById('dashboard-toast');
+        const toastText = document.getElementById('toast-text');
+
+        // 🎯 晴雨表交叉筛选核心逻辑
+        let currentWeatherFilter = 'all'; // 状态: 'all', 'negative', 'positive'
+
+        function filterWeather(type) {
+            // 支持 Toggle 反选恢复全盘状态
+            if (currentWeatherFilter === type) {
+                currentWeatherFilter = 'all';
+            } else {
+                currentWeatherFilter = type;
+            }
+
+            const negBtn = document.getElementById('filter-btn-negative');
+            const posBtn = document.getElementById('filter-btn-positive');
+            const hint = document.getElementById('filter-hint');
+
+            // 依据筛选状态更新顶部仪表盘的沉浸感排他视觉
+            if (currentWeatherFilter === 'negative') {
+                negBtn.className = "flex-1 bg-rose-50 border border-rose-300 rounded-2xl p-4 shadow-md flex items-center justify-between cursor-pointer transition-all active:scale-95 group ring-2 ring-rose-200";
+                posBtn.className = "flex-1 bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer transition-all active:scale-95 group opacity-40 grayscale";
+                hint.innerHTML = '已开启滤镜: <span class="text-rose-500 font-extrabold text-[13px]">仅查看阵雨/雷电</span> (再次点击卡片复原)';
+            } else if (currentWeatherFilter === 'positive') {
+                posBtn.className = "flex-1 bg-emerald-50 border border-emerald-300 rounded-2xl p-4 shadow-md flex items-center justify-between cursor-pointer transition-all active:scale-95 group ring-2 ring-emerald-200";
+                negBtn.className = "flex-1 bg-white border border-rose-100 rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer transition-all active:scale-95 group opacity-40 grayscale";
+                hint.innerHTML = '已开启滤镜: <span class="text-success font-extrabold text-[13px]">仅查看晴空/阳光</span> (再次点击卡片复原)';
+            } else {
+                negBtn.className = "flex-1 bg-white border border-rose-100 rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer transition-all active:scale-95 group";
+                posBtn.className = "flex-1 bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer transition-all active:scale-95 group";
+                hint.innerHTML = '👆 点击上方大板块可分类查看';
+            }
+
+            // 更新下方信息流卡片的显示状态
+            const items = document.querySelectorAll('.weather-item');
+            items.forEach(item => {
+                item.style.display = 'none';
+                void item.offsetWidth; 
+                
+                if (currentWeatherFilter === 'all') {
+                    item.style.display = 'block';
+                } else if (currentWeatherFilter === 'negative' && item.classList.contains('weather-negative')) {
+                    item.style.display = 'block';
+                } else if (currentWeatherFilter === 'positive' && item.classList.contains('weather-positive')) {
+                    item.style.display = 'block';
+                }
+            });
+        }
+
+
+        // 自定义弹窗控制逻辑
+        function showAppAlert(title, message, iconName = 'info') {
+            document.getElementById('custom-alert-title').innerText = title;
+            document.getElementById('custom-alert-message').innerText = message;
+            const iconContainer = document.getElementById('modal-icon-container');
+            iconContainer.innerHTML = `<i data-lucide="${iconName}" class="w-8 h-8"></i>`;
+            lucide.createIcons();
+
+            const modal = document.getElementById('custom-alert-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closeAppAlert() {
+            const modal = document.getElementById('custom-alert-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 核心数据模型重构：支持数组渲染（高保真横向滑动）
+        const projectsData = {
+            "青山项目": {
+                name: "青山项目", replyRate: "96.4%", replyTime: "1.8分", deliveryRate: "62.1%", deliveryStatus: "🔴 滞后",
+                payProgress: "74.2% / 目标 90%", payPercent: 74.2, debtPercent: 15.8, payNormal: "1,420 户", payRisk: "245 户",
+                gddr: "84.2%", gddrStatus: "🟢 优",
+                highriskList: [
+                    { owner: "3栋102 - 王老师", tag: "高关注/KOL", keyword: "保洁漏水纠纷", status: "未降温", time: "3分钟前",
+                      summary: "业主因保洁漏水纠纷在私聊中抗议，表达了强烈的服务不满，具有群发宣传煽动及费项收缴阻力风险。已智能匹配疏导沟通方案。" }
+                ],
+                praiseList: [
+                    { owner: "12栋301 - 李阿姨", tag: "致谢反馈", keyword: "[主动协助]", status: "已建档", time: "2小时前",
+                      summary: "管家主动协助李阿姨提重物送上楼。业主特意发送语音致谢，表示备感温暖。已一键生成社区沟通文案。" }
+                ]
+            },
+            "吾行里项目": {
+                name: "吾行里项目", replyRate: "82.3%", replyTime: "4.5分", deliveryRate: "88.0%", deliveryStatus: "🟢 达标",
+                payProgress: "91.5% / 目标 90%", payPercent: 91.5, debtPercent: 5.0, payNormal: "1,850 户", payRisk: "82 户",
+                gddr: "52.0%", gddrStatus: "🔴 滞后",
+                highriskList: [
+                    { owner: "5栋402 - 张经理", tag: "重点跟进", keyword: "设施建议", status: "未降温", time: "1小时前",
+                      summary: "发现5栋群组出现公开意见诉求，发起人情绪波动大，AI 建议立即启动战时应急响应及对标的柔性沟通方案。" }
+                ],
+                praiseList: [
+                    { owner: "9栋202 - 赵先生", tag: "表扬致谢", keyword: "[高效维修]", status: "已建档", time: "5小时前",
+                      summary: "地漏堵塞，维修师傅迅速上门并在15分钟内完成了清淤，态度亲切，业主特发微信致谢。" },
+                    { owner: "1栋大堂 - 多名业主", tag: "服务感知", keyword: "[节日布置]", status: "未入库", time: "昨天",
+                      summary: "管家团队利用废旧物品精心制作了节日装饰，众多业主在经过时驻足拍照并点赞。" }
+                ]
+            },
+            "光谷一期": {
+                name: "光谷一期", replyRate: "98.1%", replyTime: "1.2分", deliveryRate: "92.5%", deliveryStatus: "🟢 达标",
+                payProgress: "85.0% / 目标 90%", payPercent: 85.0, debtPercent: 10.0, payNormal: "2,100 户", payRisk: "115 户",
+                gddr: "91.5%", gddrStatus: "🟢 优",
+                highriskList: [], // 空数组测试平稳态
+                praiseList: [
+                    { owner: "8栋604 - 赵婆婆", tag: "社群致谢", keyword: "[高效修剪]", status: "已建档", time: "今早",
+                      summary: "反馈门前绿化问题，工程人员在半小时内闭环解决，住户在网格群组中给予高度认可。" },
+                    { owner: "门岗 - 外卖小哥", tag: "外部感知", keyword: "[热情指路]", status: "已建档", time: "昨天",
+                      summary: "门岗保安耐心为暴雨中的外卖员提供雨伞和精准楼栋指引，外卖小哥事后专门送来奶茶感谢。" },
+                    { owner: "3栋全员", tag: "社群互动", keyword: "[露天电影]", status: "已建档", time: "上周末",
+                      summary: "管家策划的周末星空电影院圆满结束，参与家庭超过50户，满意度问卷满分率达98%。" }
+                ]
+            },
+            "金色港湾": {
+                name: "金色港湾", replyRate: "90.5%", replyTime: "2.5分", deliveryRate: "75.0%", deliveryStatus: "🟢 达标",
+                payProgress: "68.0% / 目标 90%", payPercent: 68.0, debtPercent: 22.0, payNormal: "980 户", payRisk: "320 户",
+                gddr: "71.0%", gddrStatus: "正常",
+                highriskList: [
+                    { owner: "8栋1102 - 张先生", tag: "高关注/KOL", keyword: "车位管理争议", status: "重度预警", time: "20分钟前",
+                      summary: "业主针对小区地库车位配比和月租金调整发起线上讨论，有形成局部抱团抗议倾向，AI 已自动推送柔性对话缓释方案。" },
+                    { owner: "2栋外围", tag: "物理安全", keyword: "外墙渗水", status: "需排查", time: "3小时前",
+                      summary: "连续暴雨导致2栋侧墙出现可疑水渍，部分群内住户表达了对房屋安全的担忧。" }
+                ],
+                praiseList: [
+                    { owner: "15栋501 - 孙阿姨", tag: "口头表扬", keyword: "[深夜维修]", status: "已入库", time: "昨晚23点",
+                      summary: "紧急上门协助关闭爆裂水阀，管家与工程配合迅速，避免了业主室内木地板受损，业主高度赞赏。" }
+                ]
+            },
+            "中央公馆": {
+                name: "中央公馆", replyRate: "95.0%", replyTime: "1.9分", deliveryRate: "94.0%", deliveryStatus: "🟢 达标",
+                payProgress: "92.4% / 目标 90%", payPercent: 92.4, debtPercent: 4.0, payNormal: "1,680 户", payRisk: "60 户",
+                gddr: "89.0%", gddrStatus: "🟢 优",
+                highriskList: [
+                    { owner: "1栋2203 - 刘总", tag: "重点跟进", keyword: "电梯运行噪音", status: "跟进中", time: "昨天",
+                      summary: "反映高层电梯深夜运行时有共振异响，工程部已建立专项排查督办工单，进入配件采购阶段。" }
+                ],
+                praiseList: [
+                    { owner: "6栋101 - 林阿姨", tag: "致谢反馈", keyword: "[花木修剪]", status: "已入库", time: "上午", summary: "管家协调修剪遮光灌木，办事雷厉风行。" },
+                    { owner: "9栋全体", tag: "社区活动", keyword: "[中医义诊]", status: "已入库", time: "本周三", summary: "管家联合社区开展老年人入秋义诊，广受好评。" },
+                    { owner: "停车场", tag: "秩序维护", keyword: "[刮擦追踪]", status: "已入库", time: "本周一", summary: "中控室协助警方在1小时内调取关键监控，帮业主挽回损失。" },
+                    { owner: "4栋业主群", tag: "透明公开", keyword: "[水箱清洗]", status: "已入库", time: "上周", summary: "高层水箱清洗全流程直播，打消了业主对水质的长期疑虑。" }
+                ]
+            },
+            "滨江国际": {
+                name: "滨江国际", replyRate: "72.1%", replyTime: "6.2分", deliveryRate: "50.0%", deliveryStatus: "🔴 滞后",
+                payProgress: "55.4% / 目标 90%", payPercent: 55.4, debtPercent: 34.6, payNormal: "850 户", payRisk: "450 户",
+                gddr: "44.5%", gddrStatus: "🔴 滞后",
+                highriskList: [
+                    { owner: "4栋502 - 周女士", tag: "高关注/KOL", keyword: "外墙脱落隐患", status: "重度预警", time: "当前", summary: "由于方案公示未过，多位业主表达强烈不满并倡议缓缴物业费。" },
+                    { owner: "地下车库", tag: "设施老化", keyword: "照明不足", status: "未响应", time: "2小时前", summary: "负二层B区多处声控灯损坏，有年轻女性业主在群内表达恐慌。" },
+                    { owner: "7栋群", tag: "邻里纠纷", keyword: "宠物噪音", status: "发酵中", time: "今早", summary: "低楼层两户因大型犬吠叫问题在群内发生激烈争吵，已互爆粗口。" }
+                ],
+                praiseList: [] // 0件感知，测试空态
+            }
+        };
+
+        // 集团拉通对比数据池
+        let groupProjects = [
+            { name: "光谷一期", reply: 98.1, replyTime: 1.2, delivery: 92.5, highrisk: 0, praise: 3, gddr: 91.5 },
+            { name: "吾行里项目", reply: 82.3, replyTime: 4.5, delivery: 88.0, highrisk: 1, praise: 2, gddr: 52.0 },
+            { name: "青山项目", reply: 96.4, replyTime: 1.8, delivery: 62.1, highrisk: 1, praise: 1, gddr: 84.2 },
+            { name: "金色港湾", reply: 90.5, replyTime: 2.5, delivery: 75.0, highrisk: 2, praise: 1, gddr: 71.0 },
+            { name: "香榭丽舍", reply: 88.0, replyTime: 3.1, delivery: 81.4, highrisk: 0, praise: 2, gddr: 68.5 },
+            { name: "中央公馆", reply: 95.0, replyTime: 1.9, delivery: 94.0, highrisk: 1, praise: 4, gddr: 89.0 },
+            { name: "滨江国际", reply: 72.1, replyTime: 6.2, delivery: 50.0, highrisk: 3, praise: 0, gddr: 44.5 },
+            { name: "半岛蓝湾", reply: 91.0, replyTime: 2.2, delivery: 83.0, highrisk: 0, praise: 1, gddr: 78.0 },
+            { name: "东湖天下", reply: 99.2, replyTime: 0.9, delivery: 98.0, highrisk: 0, praise: 5, gddr: 95.4 }
+        ];
+
+        // 集团 6 大效能指标的均值池
+        const groupKpis = {
+            reply: { id: "reply", name: "首回率", avg: "93.1%", icon: "message-square", desc: "均值标准" },
+            replyTime: { id: "replyTime", name: "响应时长", avg: "2.8分", icon: "clock", desc: "均值标准" },
+            delivery: { id: "delivery", name: "群发率", avg: "78.5%", icon: "send", desc: "均值标准" },
+            highrisk: { id: "highrisk", name: "负面舆情", avg: "8件", icon: "snowflake", desc: "全集团未降温" },
+            praise: { id: "praise", name: "阳光感知", avg: "19件", icon: "sparkles", desc: "全集团新致谢" },
+            gddr: { id: "gddr", name: "数据红利", avg: "73.5%", icon: "trending-up", desc: "GDDR均值" }
+        };
+
+        let activeProject = "青山项目"; let activeTab = "dashboard"; let subMode = "single";
+        let activeGroupMetric = "gddr";
+
+        function openTab(tabId) {
+            backdrop.classList.remove('hidden'); sheet.classList.remove('hidden');
+            setTimeout(() => { backdrop.classList.remove('opacity-0'); sheet.classList.remove('translate-y-full'); switchTab(tabId); }, 10);
+        }
+
+        function closeDashboard() {
+            backdrop.classList.add('opacity-0'); sheet.classList.add('translate-y-full'); closeCliConsole();
+            setTimeout(() => { backdrop.classList.add('hidden'); sheet.classList.add('hidden'); }, 300);
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.getElementById('tab-dashboard').classList.add('hidden');
+            document.getElementById('tab-tasks').classList.add('hidden');
+            document.getElementById('tab-highrisk').classList.add('hidden');
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            
+            ['dashboard', 'tasks', 'highrisk'].forEach(t => {
+                document.getElementById('btn-tab-' + t).className = "flex-1 flex flex-col items-center gap-1.5 py-4 text-slate-500 hover:text-slate-800 transition-colors";
+            });
+            
+            // 针对晴雨表的特殊选中状态样式
+            if(tabId === 'highrisk') {
+                 document.getElementById('btn-tab-' + tabId).className = "flex-1 flex flex-col items-center gap-1.5 py-4 text-amber-500 border-b-2 border-amber-500 font-bold transition-all";
+            } else {
+                 document.getElementById('btn-tab-' + tabId).className = "flex-1 flex flex-col items-center gap-1.5 py-4 text-brand border-b-2 border-brand font-bold transition-all";
+            }
+           
+            updateHeaderTitles();
+        }
+
+        function switchSubMode(mode) {
+            subMode = mode;
+            if (mode === 'single') {
+                document.getElementById('dashboard-single-view').classList.remove('hidden');
+                document.getElementById('dashboard-group-view').classList.add('hidden');
+                document.getElementById('btn-sub-single').className = "flex-1 py-2 text-[14px] font-bold rounded-lg bg-white shadow-sm text-slate-800 transition-all";
+                document.getElementById('btn-sub-group').className = "flex-1 py-2 text-[14px] font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all";
+            } else {
+                document.getElementById('dashboard-single-view').classList.add('hidden');
+                document.getElementById('dashboard-group-view').classList.remove('hidden');
+                document.getElementById('btn-sub-single').className = "flex-1 py-2 text-[14px] font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all";
+                document.getElementById('btn-sub-group').className = "flex-1 py-2 text-[14px] font-bold rounded-lg bg-white shadow-sm text-slate-800 transition-all";
+                renderGroupLeaderboard();
+            }
+            updateHeaderTitles();
+        }
+
+        function updateHeaderTitles() {
+            const titleEl = document.getElementById('sheet-title');
+            const subtitleEl = document.getElementById('sheet-subtitle');
+            const chevronEl = document.getElementById('project-chevron');
+
+            if (activeTab === 'dashboard') {
+                if (subMode === 'single') {
+                    titleEl.innerText = activeProject; subtitleEl.innerText = "单一企微主体 · 逻辑项目隔离";
+                    if (chevronEl) chevronEl.classList.remove('hidden');
+                } else {
+                    titleEl.innerText = "全盘拉通大图"; subtitleEl.innerText = "一屏统筹聚焦 · 指标极简化切片";
+                    if (chevronEl) chevronEl.classList.add('hidden');
+                }
+            } else if (activeTab === 'tasks') {
+                titleEl.innerText = "集团督办中心"; subtitleEl.innerText = "跨项目挂牌督办 · 限时闭环追踪";
+                if (chevronEl) chevronEl.classList.add('hidden');
+            } else if (activeTab === 'highrisk') {
+                titleEl.innerText = "全盘客情晴雨表"; subtitleEl.innerText = "冷暖双向感知 · 情绪温度调度";
+                if (chevronEl) chevronEl.classList.add('hidden');
+            }
+        }
+
+        // 强健的 applyProjectData，包含舆情及表扬的横滑渲染体系
+        function applyProjectData(projName) {
+            activeProject = projName; 
+            let data = projectsData[projName];
+            
+            // 🛡️ 鲁棒性防御：动态构建未详细配置的项目数据
+            if (!data) {
+                const lookup = groupProjects.find(p => p.name === projName) || {};
+                data = {
+                    name: projName,
+                    replyRate: (lookup.reply ? lookup.reply.toFixed(1) + "%" : "85.0%"),
+                    replyTime: (lookup.replyTime ? lookup.replyTime.toFixed(1) + "分" : "3.0分"),
+                    deliveryRate: (lookup.delivery ? lookup.delivery.toFixed(1) + "%" : "80.0%"),
+                    deliveryStatus: (lookup.delivery && lookup.delivery >= 90 ? "🟢 达标" : "🔴 滞后"),
+                    payProgress: "85.0% / 目标 90%", payPercent: 85.0, debtPercent: 10.0, payNormal: "1,000 户", payRisk: "50 户",
+                    gddr: (lookup.gddr ? lookup.gddr.toFixed(1) + "%" : "75.0%"),
+                    gddrStatus: (lookup.gddr && lookup.gddr >= 80 ? "🟢 优" : "正常"),
+                    highriskList: [],
+                    praiseList: [
+                        { owner: "1栋大堂", tag: "常态表扬", keyword: "[日常服务]", status: "已记录", time: "今天", summary: "系统依据均值自动生成的常态反馈。" }
+                    ]
+                };
+            }
+
+            const activeProjNameEl = document.getElementById('active-project-name') || document.getElementById('sheet-title');
+            if (activeProjNameEl) activeProjNameEl.innerText = projName;
+            
+            // --- 基础 KPI 面板渲染 (适老化字体加大) ---
+            document.getElementById('metric-reply-rate').innerText = data.replyRate || "0%";
+            document.getElementById('metric-reply-time').innerText = data.replyTime || "0分";
+            document.getElementById('metric-delivery-rate').innerText = data.deliveryRate || "0%";
+            
+            const deliveryStatusEl = document.getElementById('metric-delivery-status');
+            if (deliveryStatusEl) {
+                const statusStr = data.deliveryStatus || "🔴 滞后";
+                deliveryStatusEl.innerText = statusStr;
+                deliveryStatusEl.className = statusStr.includes('滞后') ? 
+                    "text-[11px] bg-rose-100 text-danger px-2 py-1 rounded border border-rose-200 font-bold mt-2 inline-block animate-pulse" : 
+                    "text-[11px] bg-emerald-100 text-success px-2 py-1 rounded border border-emerald-200 font-bold mt-2 inline-block";
+            }
+
+            document.getElementById('metric-gddr').innerText = data.gddr || "0%";
+            const gddrStatusEl = document.getElementById('metric-gddr-status');
+            if (gddrStatusEl) {
+                const gddrStatusStr = data.gddrStatus || "🔴 滞后";
+                gddrStatusEl.innerText = gddrStatusStr;
+                gddrStatusEl.className = gddrStatusStr.includes('滞后') ? 
+                    "text-[11px] bg-rose-100 text-danger px-2 py-1 rounded border border-rose-200 font-bold mt-1.5 inline-block animate-pulse" : 
+                    "text-[11px] bg-emerald-100 text-success px-2 py-1 rounded border border-emerald-200 font-bold mt-1.5 inline-block";
+            }
+
+            // --- 🎯 横向动态滑动画廊 渲染核心 (适老化加高卡片与字号) ---
+            
+            // 1. 舆情模块 (High Risk)
+            const hList = data.highriskList || [];
+            document.getElementById('metric-highrisk-count-top').innerText = hList.length + " 件";
+            const hStatusTop = document.getElementById('metric-highrisk-status');
+            if (hList.length === 0) {
+                hStatusTop.innerText = "🟢 稳定";
+                hStatusTop.className = "text-[11px] bg-emerald-100 text-success px-2 py-1 rounded border border-emerald-200 mt-1.5 inline-block font-bold";
+                document.getElementById('metric-highrisk-count').innerHTML = `<i class="w-4 h-4 text-emerald-500 inline-block" data-lucide="check-circle"></i> 暂无异常`;
+            } else {
+                hStatusTop.innerText = "⚠️ 预警";
+                hStatusTop.className = "text-[11px] bg-rose-200/50 text-rose-800 px-2 py-1 rounded border border-rose-200 mt-1.5 inline-block font-bold";
+                document.getElementById('metric-highrisk-count').innerHTML = `<i data-lucide="snowflake" class="w-4 h-4 animate-spin inline-block"></i> ${hList.length}件待处理`;
+            }
+
+            const hCarousel = document.getElementById('highrisk-carousel');
+            hCarousel.innerHTML = '';
+            if (hList.length === 0) {
+                hCarousel.innerHTML = `
+                    <div class="snap-center shrink-0 w-[90%] bg-white border border-slate-100 rounded-xl p-5 shadow-sm relative overflow-hidden opacity-60">
+                        <div class="absolute left-0 top-0 w-2 h-full bg-emerald-500"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-base">常态稳定</h4>
+                                <p class="text-[13px] font-mono text-slate-400 mt-1">暂无舆情 · 客情平稳</p>
+                            </div>
+                            <span class="text-xs bg-emerald-50 text-emerald-700 font-bold px-2 py-1 rounded border border-emerald-100">良好</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                hList.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = "snap-center shrink-0 w-[90%] bg-white border border-slate-100 rounded-xl p-5 shadow-sm relative overflow-hidden";
+                    el.innerHTML = `
+                        <div class="absolute left-0 top-0 w-2 h-full bg-rose-500"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-[15px] truncate w-[180px]">${item.owner} <span class="bg-amber-50 text-amber-900 text-[11px] px-2 py-1 rounded font-bold ml-1.5">${item.tag}</span></h4>
+                                <p class="text-[13px] font-mono text-slate-500 mt-1.5">触发：${item.keyword} · ${item.time}</p>
+                            </div>
+                            <span class="text-xs bg-rose-50 text-danger font-bold px-2 py-1 rounded border border-rose-100 shrink-0">${item.status}</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg text-[14px] text-slate-600 mt-4 border border-slate-100 leading-relaxed line-clamp-2 min-h-[60px]">
+                            <strong>AI 摘要：</strong>${item.summary}
+                        </div>
+                        <div class="flex gap-3 mt-4 justify-end">
+                            <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[14px] font-bold px-4 py-2 rounded-lg active:scale-95" onclick="showAppAlert('查看原文', '即将调起审计档案...', 'file-text')">原文</button>
+                            <button class="bg-brand text-white text-[14px] font-bold px-4 py-2 rounded-lg shadow-sm active:scale-95 flex items-center gap-1.5" onclick="dispatchDashboardTask(this)">
+                                <i data-lucide="send" class="w-4 h-4"></i> 督办
+                            </button>
+                        </div>
+                    `;
+                    hCarousel.appendChild(el);
+                });
+            }
+
+            // 2. 阳光感知模块 (Praise)
+            const pList = data.praiseList || [];
+            document.getElementById('metric-praise-count-top').innerText = pList.length + " 件";
+            document.getElementById('metric-praise-count').innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-success inline-block"></i> ${pList.length}件新反馈`;
+
+            const pCarousel = document.getElementById('praise-carousel');
+            pCarousel.innerHTML = '';
+            if (pList.length === 0) {
+                pCarousel.innerHTML = `
+                    <div class="snap-center shrink-0 w-[90%] bg-white border border-slate-100 rounded-xl p-5 shadow-sm relative overflow-hidden opacity-60">
+                        <div class="absolute left-0 top-0 w-2 h-full bg-slate-300"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-base">暂无新增</h4>
+                                <p class="text-[13px] font-mono text-slate-400 mt-1">继续保持优质服务</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                pList.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = "snap-center shrink-0 w-[90%] bg-white border border-slate-100 rounded-xl p-5 shadow-sm relative overflow-hidden";
+                    el.innerHTML = `
+                        <div class="absolute left-0 top-0 w-2 h-full bg-success"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-[15px] truncate w-[180px]">${item.owner} <span class="bg-emerald-100 text-emerald-800 text-[11px] px-2 py-1 rounded font-bold ml-1.5">${item.tag}</span></h4>
+                                <p class="text-[13px] font-mono text-slate-500 mt-1.5">标签: ${item.keyword} · ${item.time}</p>
+                            </div>
+                            <span class="text-xs bg-emerald-50 text-success font-bold px-2 py-1 rounded border border-emerald-100 shrink-0">${item.status}</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg text-[14px] text-slate-600 mt-4 border border-slate-100 leading-relaxed line-clamp-2 min-h-[60px]">
+                            <strong>AI 摘要：</strong>${item.summary}
+                        </div>
+                        <div class="flex gap-3 mt-4 justify-end">
+                            <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[14px] font-bold px-4 py-2 rounded-lg active:scale-95" onclick="showAppAlert('入库', '已记入管家绩效！', 'award')">入库</button>
+                            <button class="bg-emerald-600 hover:bg-emerald-700 text-white text-[14px] font-bold px-4 py-2 rounded-lg shadow-sm active:scale-95 flex items-center gap-1.5" onclick="showAppAlert('一键宣扬', '已合成喜报群发！', 'share-2')">
+                                <i data-lucide="share-2" class="w-4 h-4"></i> 宣扬
+                            </button>
+                        </div>
+                    `;
+                    pCarousel.appendChild(el);
+                });
+            }
+
+            // 财务数据
+            document.getElementById('metric-pay-progress').innerText = data.payProgress || "0% / 目标 90%";
+            document.getElementById('metric-pay-bar').style.width = (data.payPercent || 0) + "%";
+            document.getElementById('metric-pay-debt').style.width = (data.debtPercent || 0) + "%";
+            document.getElementById('metric-pay-normal').innerText = data.payNormal || "0 户";
+            document.getElementById('metric-pay-risk').innerText = data.payRisk || "0 户";
+            
+            lucide.createIcons(); updateHeaderTitles();
+
+            // 滑动轴复位到第一张卡片
+            setTimeout(() => {
+                hCarousel.scrollLeft = 0;
+                pCarousel.scrollLeft = 0;
+            }, 50);
+        }
+
+        function toggleProjectMenu() {
+            if (activeTab !== 'dashboard' || subMode !== 'single') return;
+            const backdrop = document.getElementById('project-backdrop'); const menu = document.getElementById('project-menu');
+            if (menu.classList.contains('hidden')) {
+                const container = document.getElementById('project-list-container'); container.innerHTML = '';
+                // 利用 groupProjects 渲染全部 9 个项目，确保都可以点击穿透
+                groupProjects.forEach(proj => {
+                    const projName = proj.name;
+                    const isActive = projName === activeProject; const el = document.createElement('div');
+                    el.className = `p-4 rounded-xl border flex justify-between items-center cursor-pointer active:scale-98 transition-all ${isActive ? 'bg-blue-50 border-brand text-brand font-bold text-[15px]' : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-[15px] text-slate-700'}`;
+                    el.onclick = () => { applyProjectData(projName); toggleProjectMenu(); };
+                    el.innerHTML = `<span>${projName}</span>${isActive ? '<i data-lucide="check" class="w-5 h-5 text-brand"></i>' : '<i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>'}`;
+                    container.appendChild(el);
+                });
+                backdrop.classList.remove('hidden'); menu.classList.remove('hidden');
+                setTimeout(() => { backdrop.classList.add('opacity-100'); menu.classList.remove('translate-y-full'); }, 10);
+            } else {
+                backdrop.classList.remove('opacity-100'); menu.classList.add('translate-y-full');
+                setTimeout(() => { backdrop.classList.add('hidden'); menu.classList.add('hidden'); }, 300);
+            }
+            lucide.createIcons();
+        }
+
+        function renderGroupLeaderboard() {
+            const kpiSelector = document.getElementById('group-kpi-selector');
+            kpiSelector.innerHTML = '';
+            
+            Object.keys(groupKpis).forEach(key => {
+                const kpi = groupKpis[key];
+                const isActive = activeGroupMetric === key;
+                
+                const card = document.createElement('div');
+                card.onclick = () => { selectGroupMetric(key); };
+                card.className = `p-2.5 rounded-xl text-center cursor-pointer active:scale-95 transition-all border ${
+                    isActive 
+                    ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-200' 
+                    : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 shadow-sm'
+                }`;
+                
+                card.innerHTML = `
+                    <span class="text-[11px] block font-semibold ${isActive ? 'text-blue-100' : 'text-slate-500'}">${kpi.name}</span>
+                    <span class="text-base font-extrabold block mt-1 font-mono">${kpi.avg}</span>
+                    <span class="text-[10px] block opacity-80 mt-1 whitespace-nowrap">${kpi.desc}</span>
+                `;
+                kpiSelector.appendChild(card);
+            });
+
+            const fieldMap = {
+                reply: '首回率 (降序)', replyTime: '响应时长 (升序)', delivery: '群发率 (降序)',
+                highrisk: '负面舆情 (降序)', praise: '阳光感知数 (降序)', gddr: '数据红利率 (降序)'
+            };
+            document.getElementById('group-table-metric-header').innerText = fieldMap[activeGroupMetric];
+
+            let sortedProjects = [...groupProjects];
+            sortedProjects.sort((a, b) => {
+                if (activeGroupMetric === 'replyTime') { return a.replyTime - b.replyTime; }
+                return b[activeGroupMetric] - a[activeGroupMetric];
+            });
+
+            const listContainer = document.getElementById('group-leaderboard-list');
+            listContainer.innerHTML = '';
+
+            sortedProjects.forEach((proj, index) => {
+                const isSelected = proj.name === activeProject;
+                const rank = index + 1;
+                
+                let rankBadge = '';
+                if (rank === 1) rankBadge = 'bg-amber-500 text-white';
+                else if (rank === 2) rankBadge = 'bg-slate-400 text-white';
+                else if (rank === 3) rankBadge = 'bg-amber-700 text-white';
+                else rankBadge = 'bg-slate-100 text-slate-500';
+
+                let valStr = ''; let progressPercentage = 0; let isCount = false; 
+                
+                if (activeGroupMetric === 'reply') { valStr = proj.reply.toFixed(1) + '%'; progressPercentage = proj.reply; } 
+                else if (activeGroupMetric === 'replyTime') { valStr = proj.replyTime.toFixed(1) + '分'; progressPercentage = Math.max(5, Math.min(100, (1 - (proj.replyTime / 6)) * 100)); } 
+                else if (activeGroupMetric === 'delivery') { valStr = proj.delivery.toFixed(1) + '%'; progressPercentage = proj.delivery; } 
+                else if (activeGroupMetric === 'highrisk') { valStr = proj.highrisk + ' 件'; isCount = true; } 
+                else if (activeGroupMetric === 'praise') { valStr = proj.praise + ' 件'; isCount = true; } 
+                else if (activeGroupMetric === 'gddr') { valStr = proj.gddr.toFixed(1) + '%'; progressPercentage = proj.gddr; }
+
+                let barColor = 'bg-brand';
+                if (activeGroupMetric === 'highrisk') { barColor = proj.highrisk > 1 ? 'bg-danger' : 'bg-success'; } 
+                else { if (progressPercentage < 65) barColor = 'bg-rose-400'; else if (progressPercentage >= 90) barColor = 'bg-success'; }
+
+                const item = document.createElement('div');
+                item.onclick = () => { applyProjectData(proj.name); switchSubMode('single'); showToast(`穿透到 [${proj.name}]`); };
+                item.className = `p-3 rounded-xl border flex items-center justify-between transition-all active:scale-98 cursor-pointer ${
+                    isSelected ? 'border-brand bg-blue-50/50' : 'border-slate-100 hover:bg-slate-50 bg-white'
+                }`;
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-[150px] overflow-hidden">
+                        <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-extrabold shrink-0 ${rankBadge}">${rank}</span>
+                        <div>
+                            <span class="font-bold text-slate-800 text-[15px] block truncate">${proj.name}</span>
+                            <span class="text-[11px] text-slate-500 block font-mono mt-0.5">点击穿透该项目</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1.5 shrink-0 w-28">
+                        <span class="text-base font-extrabold text-slate-800 font-mono">${valStr}</span>
+                        ${isCount ? `<span class="text-[10px] px-2 py-1 rounded font-bold ${activeGroupMetric === 'highrisk' ? (proj.highrisk > 0 ? 'bg-rose-100 text-danger' : 'bg-emerald-100 text-success') : (proj.praise >= 3 ? 'bg-emerald-100 text-success' : 'bg-slate-100 text-slate-500')}">${activeGroupMetric === 'highrisk' ? (proj.highrisk > 0 ? '⚠️ 需降温' : '🟢 稳定') : (proj.praise >= 3 ? '✨ 表现优' : '常规感知')}</span>` : `<div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="${barColor} h-full transition-all duration-300" style="width: ${progressPercentage}%"></div></div>`}
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function selectGroupMetric(key) { activeGroupMetric = key; renderGroupLeaderboard(); }
+        function sortGroupTable(field) { selectGroupMetric(field); }
+
+        function dispatchDashboardTask(btn) {
+            btn.disabled = true; btn.className = "bg-slate-100 text-slate-400 text-[14px] font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 pointer-events-none";
+            btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> 督办中`;
+            lucide.createIcons();
+            showToast("已下达 Bridge-CLI 同步指令");
+        }
+
+        function triggerUrgentTask(btn) {
+            btn.disabled = true; btn.className = "bg-slate-100 text-slate-400 text-[14px] font-bold px-4 py-2 rounded-lg pointer-events-none flex items-center gap-1.5";
+            btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> 已触达`;
+            lucide.createIcons();
+            showToast("已触发强震动督办机制");
+        }
+
+        let toastTimeout;
+        function showToast(text) {
+            toastText.innerText = text;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+
+        const cliConsole = document.getElementById('cli-console'); const cliOutput = document.getElementById('cli-output');
+        function simulateWeComCLI() {
+            cliConsole.classList.remove('hidden'); cliOutput.innerHTML = '';
+            const cliLines = [
+                { text: "> initializing bridge-cli core... connection: OK", delay: 0 },
+                { text: "> routing payload to bridge instance [吾行里项目]...", delay: 300 },
+                { text: "> command line parsed: wecom-cli group create --name='客情协调组'", delay: 700 },
+                { text: "> syncing matrix members into adaptive workspace...", delay: 1200 },
+                { text: "> auto-broadcasting specialized SOP for communication...", delay: 1700 },
+                { text: "> deploying micro-agent tracking pipeline...", delay: 2100 },
+                { text: "> success: coordination bridge group established safely.", delay: 2600 }
+            ];
+            cliLines.forEach((line, index) => {
+                setTimeout(() => {
+                    const el = document.createElement('p');
+                    el.className = index === cliLines.length - 1 ? "text-emerald-300 font-bold animate-pulse" : "text-slate-300";
+                    el.innerText = line.text; cliOutput.appendChild(el); cliOutput.scrollTop = cliOutput.scrollHeight;
+                }, line.delay);
+            });
+        }
+        function closeCliConsole() { cliConsole.classList.add('hidden'); cliOutput.innerHTML = ''; }
+
+        const trendBackdrop = document.getElementById('trend-backdrop'); const trendSheet = document.getElementById('trend-sheet');
+        const trendTitle = document.getElementById('trend-title'); const trendYMax = document.getElementById('trend-y-max');
+        const trendYMid = document.getElementById('trend-y-mid'); const trendYMin = document.getElementById('trend-y-min');
+        const trendXStart = document.getElementById('trend-x-start'); const trendAiAnalysis = document.getElementById('trend-ai-analysis');
+        let currentMetric = "reply-rate"; let currentRange = 30;
+
+        const trendDatabase = {
+            "reply-rate": { name: "3分钟首回率", unit: "%", max: 100, min: 70, analysis: "<strong>AI 趋势判读：</strong>首回率稳定保持在行业极优水位。", data: { 30: [90.5, 91.2, 90.8, 92.4, 93.1, 92.7, 94.5, 93.8, 95.1, 96.4], 60: [85.2, 86.4, 87.1, 88.5, 87.9, 89.2, 90.5, 91.2, 90.8, 92.4, 93.1, 92.7, 94.5, 93.8, 95.1, 96.4], 180: [78.4, 80.1, 82.5, 81.3, 83.2, 84.6, 85.2, 86.4, 87.1, 88.5, 87.9, 89.2, 90.5, 91.2, 90.8, 92.4, 93.1, 92.7, 94.5, 93.8, 95.1, 96.4] } },
+            "reply-time": { name: "平均响应时长", unit: "分", max: 10, min: 1, analysis: "<strong>AI 趋势判读：</strong>收敛响应时间呈现健康平滑的下行空间。", data: { 30: [8.5, 7.2, 6.8, 5.4, 4.2, 3.8, 2.5, 2.1, 1.9, 1.8], 60: [9.8, 9.2, 8.5, 7.2, 6.8, 5.4, 4.2, 3.8, 2.5, 2.1, 1.9, 1.8], 180: [12.4, 11.5, 10.2, 9.8, 9.2, 8.5, 7.2, 6.8, 5.4, 4.2, 3.8, 2.5, 2.1, 1.9, 1.8] } },
+            "delivery-rate": { name: "群发落实率", unit: "%", max: 100, min: 40, analysis: "<strong>AI 趋势判读：</strong>根据大盘曲线拟合，预计可在1小时内自适应修补至均线位置。", data: { 30: [48.2, 50.5, 52.1, 55.4, 58.2, 60.1, 59.4, 62.1], 60: [41.5, 43.2, 45.1, 48.2, 50.5, 52.1, 55.4, 58.2, 60.1, 59.4, 62.1], 180: [35.2, 38.0, 40.4, 41.5, 43.2, 45.1, 48.2, 50.5, 52.1, 55.4, 58.2, 60.1, 59.4, 62.1] } },
+            "highrisk": { name: "负面舆情", unit: "件", max: 15, min: 0, analysis: "<strong>AI 趋势判读：</strong>敏感信息发生密度展现出明显收敛态势。", data: { 30: [8, 6, 5, 4, 3, 2, 2, 1, 1], 60: [12, 10, 8, 6, 5, 4, 3, 2, 2, 1, 1], 180: [18, 15, 14, 12, 10, 8, 6, 5, 4, 3, 2, 2, 1, 1] } },
+            "praise": { name: "阳光感知", unit: "件", max: 10, min: 0, analysis: "<strong>AI 趋势判读：</strong>正向暖心事件打标呈稳定上升坡度。", data: { 30: [0, 1, 1, 2, 2, 3, 4, 5, 6, 7], 60: [0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 7], 180: [0, 0, 0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 7] } },
+            "gddr": { name: "数据红利闭环率", unit: "%", max: 100, min: 40, analysis: "<strong>AI 趋势判读：</strong>红利闭环率呈现强劲自驱动轨迹，实现“即时录入、即时减负”。", data: { 30: [45.2, 50.8, 55.4, 61.2, 68.5, 72.1, 75.4, 79.2, 82.0, 84.2], 60: [40.1, 42.5, 45.2, 50.8, 55.4, 61.2, 68.5, 72.1, 75.4, 79.2, 82.0, 84.2], 180: [35.4, 38.2, 40.1, 42.5, 45.2, 50.8, 55.4, 61.2, 68.5, 72.1, 75.4, 79.2, 82.0, 84.2] } }
+        };
+
+        function openTrendAnalysis(metricId) {
+            currentMetric = metricId; trendBackdrop.classList.remove('hidden'); trendSheet.classList.remove('hidden');
+            setTimeout(() => { trendBackdrop.classList.remove('opacity-0'); trendSheet.classList.remove('translate-y-full'); changeTrendRange(30); }, 10);
+        }
+
+        function closeTrendAnalysis() {
+            trendBackdrop.classList.add('opacity-0'); trendSheet.classList.add('translate-y-full');
+            setTimeout(() => { trendBackdrop.classList.add('hidden'); trendSheet.classList.add('hidden'); }, 300);
+        }
+
+        function changeTrendRange(days) {
+            currentRange = days;
+            [30, 60, 180].forEach(d => {
+                document.getElementById('btn-trend-' + d).className = "px-5 py-2 rounded-xl text-[14px] font-bold transition-all bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200";
+            });
+            document.getElementById('btn-trend-' + days).className = "px-5 py-2 rounded-xl text-[14px] font-bold transition-all bg-white border border-brand text-brand shadow-sm";
+            
+            const config = trendDatabase[currentMetric];
+            trendTitle.innerText = `${config.name} 历史趋势`;
+            trendYMax.innerText = config.max + config.unit; trendYMin.innerText = config.min + config.unit;
+            trendYMid.innerText = ((config.max + config.min) / 2).toFixed(1) + config.unit;
+            trendXStart.innerText = days + "天前"; trendAiAnalysis.innerHTML = config.analysis;
+
+            drawSvgTrend(config.data[days], config.max, min = config.min);
+        }
+
+        function drawSvgTrend(dataset, max, min) {
+            const svg = document.getElementById('trend-svg'); const pathLine = document.getElementById('chart-line');
+            const pathArea = document.getElementById('chart-area-path'); const dotsGroup = document.getElementById('chart-dots');
+            
+            const width = svg.clientWidth || 350; const height = svg.clientHeight || 150;
+            const pointsCount = dataset.length; const xStep = width / (pointsCount - 1); const valueRange = max - min;
+
+            let pathD = ""; let pointsCoords = [];
+
+            for (let i = 0; i < pointsCount; i++) {
+                const x = i * xStep; const value = dataset[i]; const padding = 15;
+                const y = height - padding - ((value - min) / valueRange) * (height - padding * 2);
+                pointsCoords.push({ x, y, value });
+                if (i === 0) pathD += `M ${x} ${y}`; else pathD += ` L ${x} ${y}`;
+            }
+
+            const areaD = `${pathD} L ${width} ${height} L 0 ${height} Z`;
+            pathLine.setAttribute('d', pathD); pathArea.setAttribute('d', areaD);
+
+            dotsGroup.innerHTML = '';
+            pointsCoords.forEach((pt, index) => {
+                if (index === pointsCount - 1) {
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", pt.x); circle.setAttribute("cy", pt.y); circle.setAttribute("r", "5");
+                    circle.setAttribute("fill", "#2563eb"); circle.setAttribute("stroke", "#ffffff");
+                    circle.setAttribute("stroke-width", "2"); circle.setAttribute("class", "animate-pulse");
+
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", pt.x - 18); text.setAttribute("y", pt.y - 10);
+                    text.setAttribute("fill", "#1e3a8a"); text.setAttribute("font-size", "11px");
+                    text.setAttribute("font-weight", "bold"); text.setAttribute("font-family", "monospace");
+                    text.textContent = pt.value + (trendDatabase[currentMetric].unit);
+
+                    dotsGroup.appendChild(circle); dotsGroup.appendChild(text);
+                }
+            });
+        }
+
+        window.onload = function() { applyProjectData("青山项目"); };
+    </script>
+</body>
+</html>
