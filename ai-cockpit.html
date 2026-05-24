@@ -62,20 +62,46 @@
 <body class="bg-slate-200 min-h-screen flex items-center justify-center p-4 font-sans antialiased text-slate-800">
 
     <!-- 面向嘉信同仁的体验引导 (仅 PC 屏可见) -->
-    <div class="hidden md:block absolute left-8 top-12 w-80 space-y-4">
+    <div class="hidden md:block absolute left-8 top-8 w-96 max-h-[92vh] overflow-y-auto pr-2 space-y-4">
         <div class="flex items-center gap-2 border-b-2 border-brand pb-2">
-            <i data-lucide="bar-chart-3" class="text-brand w-6 h-6"></i>
-            <h2 class="text-2xl font-bold text-slate-800">集团座舱体验指南</h2>
+            <i data-lucide="bar-chart-3" class="text-brand w-7 h-7"></i>
+            <h2 class="text-3xl font-bold text-slate-800">集团座舱体验指南</h2>
         </div>
-        <p class="text-base text-slate-700 font-bold mb-2">尊敬的嘉信同仁：</p>
-        <p class="text-[15px] text-slate-600 mb-4 leading-relaxed">本次版本为管理层进行了全面的<strong>适老化与无障碍升级</strong>，保证清晰易读：</p>
-        <ol class="list-decimal list-inside text-[15px] text-slate-600 space-y-3 leading-relaxed">
-            <li><strong>字号跃升：</strong> 淘汰所有微小字号，核心数据全面放大，增强对比度，老花眼也能一眼看清。</li>
-            <li><strong>胖手指触控：</strong> 所有的按钮、筛选卡片、Tab 切换栏的触控面积提升 30%，彻底杜绝误触。</li>
-            <li><strong>晴雨表重构：</strong> 顶部天气汇总卡片可作为<strong>交叉筛选器</strong>。点击“阵雨”只看负面，点击“阳光”只看表扬，再次点击可复原。</li>
-            <li><strong>防垂直挤压：</strong> 多事件采用横向弹性卡片画廊滑动，绝不破坏大盘结构。</li>
+        <p class="text-lg text-slate-800 font-bold mb-2">嘉信同仁，请按下面顺序体验。</p>
+        <p class="text-base text-slate-700 mb-4 leading-relaxed">这个 Demo 不是普通报表，而是把<strong>客情、响应、收费、督办、表扬</strong>放进同一个 AI 管理座舱，帮助项目和集团更早发现问题、更快闭环动作。</p>
+        <ol class="list-decimal list-outside pl-6 text-base text-slate-700 space-y-4 leading-relaxed">
+            <li>
+                <strong class="text-slate-900">先点底部“管理大盘”。</strong><br>
+                看 3 分钟首回率、平均响应时长、群发落实率、负面舆情、阳光感知、数据红利率。重点理解：AI 不是替代管家，而是把一线服务质量变成可追踪的数据。
+            </li>
+            <li>
+                <strong class="text-slate-900">再点每个指标卡片。</strong><br>
+                会弹出 30 天、60 天、180 天趋势。请观察“今天好不好”如何变成“持续变好还是变坏”，这对项目复盘和考评最有价值。
+            </li>
+            <li>
+                <strong class="text-slate-900">切到“集团拉通对比”。</strong><br>
+                点击不同 KPI 排行卡，再点项目名称穿透回单项目。重点体验：集团不再只听汇报，而是能横向比较、快速定位短板项目。
+            </li>
+            <li>
+                <strong class="text-slate-900">查看“负面舆情”和“阳光正能量”。</strong><br>
+                负面卡片用于提前发现拒缴、投诉、群体情绪；正向卡片用于沉淀好人好事、及时表扬一线。请左右滑动卡片，体验事件库的连续查看。
+            </li>
+            <li>
+                <strong class="text-slate-900">进入“督办任务”。</strong><br>
+                点击“一键催办”或“查看动态”。重点理解：座舱不只是看数，还能把异常变成责任人、截止时间和闭环动作。
+            </li>
+            <li>
+                <strong class="text-slate-900">进入“晴雨表”。</strong><br>
+                点“全盘雷电预警”只看风险事件，点“全盘晴空阳光”只看表扬事件，再点一次恢复全部。重点体验：集团可以同时看见风险温度和服务温度。
+            </li>
+            <li>
+                <strong class="text-slate-900">最后点底部“危机协调群”和“一键指令”。</strong><br>
+                这是模拟跨部门联动：重大客情出现后，系统帮助拉群、下发沟通口径，让处理从“人找人”变成“系统推着事走”。
+            </li>
         </ol>
-        <p class="text-[14px] text-brand mt-4 font-bold">💡 体验建议：现在所有模块都更清晰、更大、更容易点击。请体验适老化布局。</p>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-base text-brand font-bold leading-relaxed">
+            适老化体验重点：字更大、按钮更宽、步骤更短。建议每次只看一个模块、只点一个按钮，确认弹窗或数据变化后再进入下一步。
+        </div>
     </div>
 
     <!-- 手机模拟器核心区 -->
